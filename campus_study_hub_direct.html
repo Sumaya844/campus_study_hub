@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Study Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+:root{--navy:#0f172a;--blue:#2563eb;--teal:#0d9488;--amber:#f59e0b;--bg:#f1f5f9;--card:#fff;--text:#1e293b;--muted:#64748b}
+body{background:var(--bg);color:var(--text)}
+.hidden{display:none!important}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--navy);color:#cbd5e1;padding:22px 14px;position:fixed;height:100vh}
+.brand{color:#fff;font-weight:800;font-size:21px;margin-bottom:26px}
+.brand span{color:var(--amber)}
+.nav-item{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;color:#cbd5e1;margin-bottom:6px;cursor:pointer}
+.nav-item:hover{background:#1e293b;color:#fff}
+.nav-item.active{background:var(--blue);color:#fff}
+.main{margin-left:250px;flex:1;padding:24px}
+.topbar{background:#fff;padding:16px 20px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(15,23,42,.06);margin-bottom:22px}
+.topbar h2{color:var(--navy)}
+.user-chip{background:#e0e7ff;color:#1e3a8a;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 2px 12px rgba(15,23,42,.06);margin-bottom:20px}
+.card h3{color:var(--navy);margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(15,23,42,.06);border-left:5px solid var(--blue)}
+.stat:nth-child(2){border-left-color:var(--teal)}
+.stat:nth-child(3){border-left-color:var(--amber)}
+.stat:nth-child(4){border-left-color:#8b5cf6}
+.stat h3{font-size:30px;color:var(--navy);margin:0}
+.stat p{color:var(--muted);font-size:14px}
+.search{display:flex;gap:10px;margin-bottom:16px}
+.search input,.search select{flex:1;padding:12px;border:1px solid #cbd5e1;border-radius:10px}
+.search button{background:var(--navy);color:#fff;border:none;padding:12px 20px;border-radius:10px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px}
+.badge{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.free{background:#dcfce7;color:#166534}
+.almost{background:#fef9c3;color:#854d0e}
+.full{background:#fee2e2;color:#991b1b}
+button.small{background:var(--navy);color:#fff;border:none;padding:8px 13px;border-radius:8px;cursor:pointer}
+button.green{background:#16a34a}
+button.blue{background:var(--blue)}
+form input,form select{width:100%;padding:12px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:10px}
+form button{background:var(--blue);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:600;cursor:pointer}
+.msg{color:#16a34a;font-weight:600;margin-top:10px}
+.empty{color:var(--muted);text-align:center;padding:20px}
+@media(max-width:850px){.sidebar{display:none}.main{margin-left:0}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">📚 Campus <span>Study Hub</span></div>
+    <div class="nav-item active" onclick="go('dashboard',this)">🏠 Dashboard</div>
+    <div class="nav-item" onclick="go('rooms',this)">🏛️ Study Rooms</div>
+    <div class="nav-item" onclick="go('notes',this)">📄 Shared Notes</div>
+    <div class="nav-item" onclick="go('upload',this)">⬆️ Upload Notes</div>
+    <div class="nav-item" onclick="go('profile',this)">👤 My Profile</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">Dashboard</h2>
+      <div class="user-chip">👤 Demo Student</div>
+    </div>
+
+    <section id="dashboard">
+      <div class="stats">
+        <div class="stat"><h3 id="sRooms">0</h3><p>Study Rooms</p></div>
+        <div class="stat"><h3 id="sSeats">0</h3><p>Seats Available</p></div>
+        <div class="stat"><h3 id="sNotes">0</h3><p>Shared Notes</p></div>
+        <div class="stat"><h3 id="sUsers">12</h3><p>Active Students</p></div>
+      </div>
+      <div class="card"><h3>Recent Room Availability</h3><div id="dashRooms"></div></div>
+      <div class="card"><h3>Latest Shared Notes</h3><div id="dashNotes"></div></div>
+    </section>
+
+    <section id="rooms" class="hidden">
+      <div class="card">
+        <h3>Find a Free Study Room</h3>
+        <div class="search">
+          <input id="roomSearch" placeholder="Search building, floor or room..." oninput="renderRooms()">
+          <select id="roomFilter" onchange="renderRooms()">
+            <option value="">All Status</option><option>Free</option><option>Almost full</option><option>Full</option>
+          </select>
+          <button onclick="renderRooms()">Search</button>
+        </div>
+        <div id="roomList"></div>
+      </div>
+    </section>
+
+    <section id="notes" class="hidden">
+      <div class="card">
+        <h3>Shared Notes Library</h3>
+        <div class="search">
+          <input id="noteSearch" placeholder="Search title, subject or semester..." oninput="renderNotes()">
+          <select id="noteFilter" onchange="renderNotes()">
+            <option value="">All Subjects</option><option>DBMS</option><option>DSA</option><option>OS</option><option>Web Technology</option>
+          </select>
+          <button onclick="renderNotes()">Search</button>
+        </div>
+        <div id="noteList"></div>
+      </div>
+    </section>
+
+    <section id="upload" class="hidden">
+      <div class="card">
+        <h3>Upload Study Notes</h3>
+        <form onsubmit="addNote(event)">
+          <input id="uTitle" placeholder="Note title" required>
+          <input id="uSubject" placeholder="Subject" required>
+          <select id="uSem"><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option><option>Semester 4</option><option>Semester 5</option><option>Semester 6</option></select>
+          <input type="file" required>
+          <button type="submit">Upload Note</button>
+        </form>
+        <p id="uploadMsg" class="msg"></p>
+      </div>
+    </section>
+
+    <section id="profile" class="hidden">
+      <div class="card">
+        <h3>My Profile</h3>
+        <div class="row"><div><b>Name</b><br>Demo Student</div><button class="small blue" onclick="alert('Profile editing will be connected to the database in the final version.')">Edit</button></div>
+        <div class="row"><div><b>Email</b><br>student@college.edu</div></div>
+        <div class="row"><div><b>Role</b><br>Student</div></div>
+        <div class="row"><div><b>Uploaded Notes</b><br><span id="pUploads">0</span></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let rooms=[
+ {name:"Central Library — Floor 2",building:"Library",floor:"2",seats:14,status:"Free"},
+ {name:"Computer Lab 3",building:"IT Block",floor:"1",seats:0,status:"Full"},
+ {name:"Reading Hall — Block B",building:"Block B",floor:"Ground",seats:5,status:"Almost full"},
+ {name:"Discussion Room 1",building:"Library",floor:"3",seats:8,status:"Free"}
+];
+let notes=[
+ {title:"DBMS Unit 3 — Normalization",subject:"DBMS",sem:"Semester 4",by:"Demo Student"},
+ {title:"DSA — Trees and Graphs",subject:"DSA",sem:"Semester 3",by:"Demo Student"},
+ {title:"Operating Systems — Process Scheduling",subject:"OS",sem:"Semester 4",by:"Demo Student"}
+];
+
+function statusClass(s){return s==="Free"?"free":s==="Full"?"full":"almost"}
+function roomHTML(r){
+ return `<div class="row"><div><b>${r.name}</b><br><small>${r.building} • Floor ${r.floor} • ${r.seats} seats free</small></div>
+ <div style="display:flex;gap:8px;align-items:center"><span class="badge ${statusClass(r.status)}">${r.status}</span>
+ <button class="small green" onclick="updateRoom('${r.name}')">Update</button></div></div>`;
+}
+function noteHTML(n){
+ return `<div class="row"><div><b>${n.title}</b><br><small>${n.subject} • ${n.sem} • Uploaded by ${n.by}</small></div>
+ <button class="small blue" onclick="downloadNote('${n.title}')">Download</button></div>`;
+}
+function renderRooms(){
+ const q=(roomSearch.value||"").toLowerCase(),f=roomFilter.value;
+ roomList.innerHTML=rooms.filter(r=>r.name.toLowerCase().includes(q)&&(!f||r.status===f)).map(roomHTML).join("")||`<p class="empty">No rooms found.</p>`;
+}
+function renderNotes(){
+ const q=(noteSearch.value||"").toLowerCase(),f=noteFilter.value;
+ noteList.innerHTML=notes.filter(n=>(n.title+n.subject+n.sem).toLowerCase().includes(q)&&(!f||n.subject===f)).map(noteHTML).join("")||`<p class="empty">No notes found.</p>`;
+}
+function renderDashboard(){
+ sRooms.textContent=rooms.length;
+ sSeats.textContent=rooms.reduce((a,r)=>a+r.seats,0);
+ sNotes.textContent=notes.length;
+ dashRooms.innerHTML=rooms.slice(0,3).map(roomHTML).join("");
+ dashNotes.innerHTML=notes.slice(0,3).map(noteHTML).join("");
+}
+function updateRoom(name){
+ const r=rooms.find(x=>x.name===name);
+ r.status=r.status==="Free"?"Almost full":r.status==="Almost full"?"Full":"Free";
+ r.seats=r.status==="Free"?10:r.status==="Almost full"?4:0;
+ renderRooms();renderDashboard();
+}
+function addNote(e){
+ e.preventDefault();
+ notes.unshift({title:uTitle.value,subject:uSubject.value,sem:uSem.value,by:"Demo Student"});
+ pUploads.textContent=notes.filter(n=>n.by==="Demo Student").length;
+ renderNotes();renderDashboard();
+ uploadMsg.textContent="Note uploaded successfully.";
+ uTitle.value="";uSubject.value="";
+ go('notes',document.querySelectorAll('.nav-item')[2]);
+}
+function downloadNote(title){alert('Downloading "'+title+'". In the final version, the actual PDF file will be downloaded.');}
+function go(id,el){
+ ['dashboard','rooms','notes','upload','profile'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+ el.classList.add('active');
+ pageTitle.textContent=id.charAt(0).toUpperCase()+id.slice(1);
+}
+renderRooms();renderNotes();renderDashboard();
+</script>
+</body>
+</html>
